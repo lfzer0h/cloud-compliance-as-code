@@ -1,0 +1,41 @@
+# Local Terraform directories and state files
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+
+# Exclude variable files that may contain environment-specific or sensitive values
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# CLI configuration and plan files
+.terraformrc
+terraform.rc
+*.tfplan
+plan.out
+
+# Checkov / TFLint / security scan outputs
+results_sarif.sarif
+checkov-report.*
+.tflint.d/
+
+# OS and IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Temporary and secret files
+*.pem
+*.key
+.env
+.env.*
