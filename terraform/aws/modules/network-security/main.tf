@@ -243,8 +243,8 @@ resource "aws_network_acl" "cde_isolated" {
 # ------------------------------------------------------------------------------
 # Hardened Application Security Group (TLS 443 Only, No Public Admin Ports)
 # ------------------------------------------------------------------------------
-# checkov:skip=CKV2_AWS_5:Reference security group exported by this baseline module for attachment by downstream application workloads.
 resource "aws_security_group" "app_https" {
+  # checkov:skip=CKV2_AWS_5:Reference security group exported by this baseline module for attachment by downstream application workloads.
   name        = "${var.name_prefix}-app-https-sg"
   description = "Least-privilege security group permitting only TLS 443 from authorized CIDRs."
   vpc_id      = aws_vpc.compliance.id

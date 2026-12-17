@@ -52,7 +52,7 @@ tflint:
           - azure
   script:
     - tflint --chdir="terraform/${CLOUD}" --init
-    - tflint --chdir="terraform/${CLOUD}" --recursive --format compact
+    - tflint --chdir="terraform/${CLOUD}" --recursive --config="$(pwd)/terraform/${CLOUD}/.tflint.hcl" --format compact
 
 # ------------------------------------------------------------------------------
 # Stage 2: Checkov IaC Compliance & Security SAST (with GitLab MR JUnit Report)

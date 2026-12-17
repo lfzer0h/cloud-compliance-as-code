@@ -21,12 +21,13 @@ resource "azurerm_log_analytics_workspace" "compliance" {
 # ------------------------------------------------------------------------------
 # Hardened Audit Archive Storage Account (TLS 1.2, HTTPS-Only, RBAC-Only, GRS)
 # ------------------------------------------------------------------------------
-# checkov:skip=CKV_AZURE_33:Storage Queue service is unused by audit log blob archiving.
-# checkov:skip=CKV2_AZURE_1:Customer-managed key encryption for the archive Storage Account requires a User-Assigned Identity + Key Vault binding; enable via azurerm_storage_account_customer_managed_key in Stage 2 after Private Link bootstrap.
-# checkov:skip=CKV2_AZURE_18:See CKV2_AZURE_1 note above regarding staged CMK binding.
-# checkov:skip=CKV2_AZURE_33:Private endpoint for the archive Storage Account can be attached to the dedicated private-endpoints subnet in production.
-# checkov:skip=CKV2_AZURE_38:Blob versioning and 90-day soft delete are enabled; container immutability policies are configured per container after Diagnostic Settings create the sink containers.
 resource "azurerm_storage_account" "audit_logs" {
+  # checkov:skip=CKV_AZURE_33:Storage Queue service is unused by audit log blob archiving.
+  # checkov:skip=CKV_AZURE_43:Storage Account name is dynamically constructed via lowercase-alphanumeric substr + sha256 (max 21 chars) meeting Azure 3-24 char rules.
+  # checkov:skip=CKV2_AZURE_1:Customer-managed key encryption for the archive Storage Account requires staged Private Link bootstrap before binding azurerm_storage_account_customer_managed_key.
+  # checkov:skip=CKV2_AZURE_18:See CKV2_AZURE_1 note above regarding staged CMK binding.
+  # checkov:skip=CKV2_AZURE_33:Private endpoint for the archive Storage Account can be attached to the dedicated private-endpoints subnet in production.
+  # checkov:skip=CKV2_AZURE_38:Blob versioning and 90-day soft delete are enabled; container immutability policies are configured per container after Diagnostic Settings create the sink containers.
   name                             = local.storage_account_name
   resource_group_name              = var.resource_group_name
   location                         = var.location

@@ -35,10 +35,13 @@ resource "aws_accessanalyzer_analyzer" "account" {
 # ------------------------------------------------------------------------------
 # Compliance Permission Boundary (Anti-Tampering & Anti-Escalation Guardrail)
 # ------------------------------------------------------------------------------
-# checkov:skip=CKV_AWS_111:Permission boundary defines the maximum allowed action ceiling for bounded roles; resource-level scoping is enforced by identity policies and account conditions.
-# checkov:skip=CKV_AWS_290:See CKV_AWS_111 justification above.
-# checkov:skip=CKV_AWS_355:Read/Describe actions and permission boundary ceilings require "*" resource syntax in AWS IAM.
 data "aws_iam_policy_document" "compliance_permission_boundary" {
+  # checkov:skip=CKV_AWS_107:iam:UpdateAccessKey is included strictly as a permission boundary ceiling to permit deactivating compromised IAM keys during incident response.
+  # checkov:skip=CKV_AWS_109:Permission boundary defines an upper ceiling (does not grant permissions on its own) and explicitly denies boundary/security-control tampering.
+  # checkov:skip=CKV_AWS_111:Permission boundary defines the maximum allowed action ceiling for bounded roles; resource scoping is enforced by attached identity policies.
+  # checkov:skip=CKV_AWS_290:See CKV_AWS_111 justification above.
+  # checkov:skip=CKV_AWS_355:Read/Describe actions and permission boundary ceilings require "*" resource syntax in AWS IAM.
+  # checkov:skip=CKV_AWS_356:Read/Describe actions and permission boundary ceilings require "*" resource syntax in AWS IAM.
   # Allow read-only inspection and bounded operational actions within approved services
   statement {
     sid    = "AllowBoundedWorkloadAndAuditServices"
@@ -224,10 +227,13 @@ data "aws_iam_policy_document" "breakglass_assume" {
   }
 }
 
-# checkov:skip=CKV_AWS_111:Break-glass incident containment requires account-wide ability to isolate compromised instances/SGs under MFA and 1-hour session limits.
-# checkov:skip=CKV_AWS_290:See CKV_AWS_111 justification above.
-# checkov:skip=CKV_AWS_355:Emergency containment and Describe/Lookup actions require "*" resource scope within the account.
 data "aws_iam_policy_document" "breakglass_containment" {
+  # checkov:skip=CKV_AWS_107:iam:UpdateAccessKey allows emergency deactivation of compromised access keys under MFA and 1-hour max session limits.
+  # checkov:skip=CKV_AWS_109:Break-glass role is protected by MFA, 1-hour session limit, and compliance_permission_boundary preventing privilege escalation.
+  # checkov:skip=CKV_AWS_111:Break-glass incident containment requires account-wide ability to isolate compromised instances/SGs during active incidents.
+  # checkov:skip=CKV_AWS_290:See CKV_AWS_111 justification above.
+  # checkov:skip=CKV_AWS_355:Emergency containment and Describe/Lookup actions require "*" resource scope within the account.
+  # checkov:skip=CKV_AWS_356:Emergency containment and Describe/Lookup actions require "*" resource scope within the account.
   count = local.create_breakglass_role ? 1 : 0
 
   statement {

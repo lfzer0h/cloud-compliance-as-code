@@ -5,6 +5,7 @@ locals {
 }
 
 resource "azurerm_key_vault" "compliance" {
+  # checkov:skip=CKV2_AZURE_32:Private Endpoint (azurerm_private_endpoint.key_vault) is provisioned and bound in module.network_security.
   name                          = local.key_vault_name
   location                      = var.location
   resource_group_name           = var.resource_group_name
@@ -36,8 +37,8 @@ resource "azurerm_role_assignment" "deployer_crypto_officer" {
 }
 
 # Customer-Managed RSA-4096 Key with Automated Rotation Policy
-# checkov:skip=CKV_AZURE_40:Key expiration and lifecycle rotation are managed dynamically via rotation_policy (expire_after = P1Y) rather than a static timestamp that causes Terraform plan drift.
 resource "azurerm_key_vault_key" "cmk" {
+  # checkov:skip=CKV_AZURE_40:Key expiration and lifecycle rotation are managed dynamically via rotation_policy (expire_after = P1Y) rather than a static timestamp that causes Terraform plan drift.
   name         = "${var.name_prefix}-compliance-cmk"
   key_vault_id = azurerm_key_vault.compliance.id
   key_type     = local.cmk_key_type

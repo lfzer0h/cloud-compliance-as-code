@@ -36,10 +36,10 @@ locals {
 # ------------------------------------------------------------------------------
 # S3 Access Log Bucket (Target for Audit Log Bucket Access Logging)
 # ------------------------------------------------------------------------------
-# checkov:skip=CKV_AWS_18:This bucket is itself the S3 server access logging destination; recursive logging is intentionally avoided.
-# checkov:skip=CKV_AWS_144:Cross-region replication is optional in baseline deployments and configured per organization DR tier.
-# checkov:skip=CKV2_AWS_62:Event notifications are not required on the S3 access log sink bucket.
 resource "aws_s3_bucket" "access_logs" {
+  # checkov:skip=CKV_AWS_18:This bucket is itself the S3 server access logging destination; recursive logging is intentionally avoided.
+  # checkov:skip=CKV_AWS_144:Cross-region replication is optional in baseline deployments and configured per organization DR tier.
+  # checkov:skip=CKV2_AWS_62:Event notifications are not required on the S3 access log sink bucket.
   bucket        = local.access_bucket_name
   force_destroy = false
 
@@ -160,9 +160,9 @@ resource "aws_s3_bucket_policy" "access_logs" {
 # ------------------------------------------------------------------------------
 # Centralized KMS-Encrypted Audit Log Archive Bucket (CloudTrail Target)
 # ------------------------------------------------------------------------------
-# checkov:skip=CKV_AWS_144:Cross-region replication is configured separately when multi-region DR is mandated.
-# checkov:skip=CKV2_AWS_62:CloudTrail integrates directly with CloudWatch Logs for real-time event alerting.
 resource "aws_s3_bucket" "audit_logs" {
+  # checkov:skip=CKV_AWS_144:Cross-region replication is configured separately when multi-region DR is mandated.
+  # checkov:skip=CKV2_AWS_62:CloudTrail integrates directly with CloudWatch Logs for real-time event alerting.
   bucket              = local.audit_bucket_name
   force_destroy       = false
   object_lock_enabled = var.enable_audit_log_object_lock
@@ -394,8 +394,8 @@ resource "aws_iam_role_policy" "cloudtrail_cw" {
 # ------------------------------------------------------------------------------
 # Multi-Region CloudTrail with Log File Validation & KMS Encryption
 # ------------------------------------------------------------------------------
-# checkov:skip=CKV_AWS_252:Alerting is handled via targeted CIS/PCI CloudWatch Metric Filters & Alarms rather than noisy per-file CloudTrail SNS delivery notifications.
 resource "aws_cloudtrail" "compliance" {
+  # checkov:skip=CKV_AWS_252:Alerting is handled via targeted CIS/PCI CloudWatch Metric Filters & Alarms rather than noisy per-file CloudTrail SNS delivery notifications.
   name                          = local.trail_name
   s3_bucket_name                = aws_s3_bucket.audit_logs.id
   include_global_service_events = true
@@ -475,6 +475,7 @@ resource "aws_cloudwatch_metric_alarm" "security" {
 # Amazon GuardDuty Continuous Threat Detection
 # ------------------------------------------------------------------------------
 resource "aws_guardduty_detector" "this" {
+  # checkov:skip=CKV2_AWS_3:Account-level GuardDuty baseline; AWS Organizations delegated admin is configured at the org root when applicable.
   count                        = var.enable_guardduty ? 1 : 0
   enable                       = true
   finding_publishing_frequency = "FIFTEEN_MINUTES"

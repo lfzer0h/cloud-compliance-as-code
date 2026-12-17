@@ -13,23 +13,25 @@ resource "azurerm_policy_definition" "storage_https_only" {
     complianceFrameworks = ["ISO27001:2022", "PCIDSS:4.0.1", "NISTCSF:2.0"]
   })
 
-  policy_rule = jsonencode({
-    if = {
-      allOf = [
-        {
-          field  = "type"
-          equals = "Microsoft.Storage/storageAccounts"
-        },
-        {
-          field     = "Microsoft.Storage/storageAccounts/supportsHttpsTrafficOnly"
-          notEquals = "true"
-        }
-      ]
+  policy_rule = <<-RULE
+    {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.Storage/storageAccounts"
+          },
+          {
+            "field": "Microsoft.Storage/storageAccounts/supportsHttpsTrafficOnly",
+            "notEquals": "true"
+          }
+        ]
+      },
+      "then": {
+        "effect": "deny"
+      }
     }
-    then = {
-      effect = "deny"
-    }
-  })
+  RULE
 }
 
 resource "azurerm_policy_definition" "storage_min_tls12" {
@@ -44,23 +46,25 @@ resource "azurerm_policy_definition" "storage_min_tls12" {
     complianceFrameworks = ["ISO27001:2022", "PCIDSS:4.0.1", "NISTCSF:2.0"]
   })
 
-  policy_rule = jsonencode({
-    if = {
-      allOf = [
-        {
-          field  = "type"
-          equals = "Microsoft.Storage/storageAccounts"
-        },
-        {
-          field     = "Microsoft.Storage/storageAccounts/minimumTlsVersion"
-          notEquals = "TLS1_2"
-        }
-      ]
+  policy_rule = <<-RULE
+    {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.Storage/storageAccounts"
+          },
+          {
+            "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion",
+            "notEquals": "TLS1_2"
+          }
+        ]
+      },
+      "then": {
+        "effect": "deny"
+      }
     }
-    then = {
-      effect = "deny"
-    }
-  })
+  RULE
 }
 
 resource "azurerm_policy_definition" "kv_purge_protection" {
@@ -75,23 +79,25 @@ resource "azurerm_policy_definition" "kv_purge_protection" {
     complianceFrameworks = ["ISO27001:2022", "PCIDSS:4.0.1", "NISTCSF:2.0"]
   })
 
-  policy_rule = jsonencode({
-    if = {
-      allOf = [
-        {
-          field  = "type"
-          equals = "Microsoft.KeyVault/vaults"
-        },
-        {
-          field     = "Microsoft.KeyVault/vaults/enablePurgeProtection"
-          notEquals = "true"
-        }
-      ]
+  policy_rule = <<-RULE
+    {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.KeyVault/vaults"
+          },
+          {
+            "field": "Microsoft.KeyVault/vaults/enablePurgeProtection",
+            "notEquals": "true"
+          }
+        ]
+      },
+      "then": {
+        "effect": "deny"
+      }
     }
-    then = {
-      effect = "deny"
-    }
-  })
+  RULE
 }
 
 resource "azurerm_policy_definition" "require_compliance_tag" {
@@ -116,15 +122,17 @@ resource "azurerm_policy_definition" "require_compliance_tag" {
     }
   })
 
-  policy_rule = jsonencode({
-    if = {
-      field  = "[concat('tags[', parameters('tagName'), ']')]"
-      exists = "false"
+  policy_rule = <<-RULE
+    {
+      "if": {
+        "field": "[concat('tags[', parameters('tagName'), ']')]",
+        "exists": "false"
+      },
+      "then": {
+        "effect": "audit"
+      }
     }
-    then = {
-      effect = "audit"
-    }
-  })
+  RULE
 }
 
 # ------------------------------------------------------------------------------

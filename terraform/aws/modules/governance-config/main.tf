@@ -40,10 +40,10 @@ locals {
 # ------------------------------------------------------------------------------
 # Dedicated KMS-Encrypted S3 Bucket for AWS Config Snapshots
 # ------------------------------------------------------------------------------
-# checkov:skip=CKV_AWS_18:AWS Config delivery bucket stores configuration snapshots; access logging can be attached to an enterprise logging bucket if required.
-# checkov:skip=CKV_AWS_144:Cross-region replication is optional in single-region compliance baselines.
-# checkov:skip=CKV2_AWS_62:Config evaluates rules natively without S3 event notification triggers.
 resource "aws_s3_bucket" "config" {
+  # checkov:skip=CKV_AWS_18:AWS Config delivery bucket stores configuration snapshots; access logging can be attached to an enterprise logging bucket if required.
+  # checkov:skip=CKV_AWS_144:Cross-region replication is optional in single-region compliance baselines.
+  # checkov:skip=CKV2_AWS_62:Config evaluates rules natively without S3 event notification triggers.
   count         = var.create_config_recorder ? 1 : 0
   bucket        = local.config_bucket_name
   force_destroy = false

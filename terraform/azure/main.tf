@@ -80,7 +80,6 @@ module "governance_policy" {
   policy_enforcement_mode   = var.policy_enforcement_mode
   enable_defender_for_cloud = var.enable_defender_for_cloud
   security_contact_email    = var.alert_email_address
-  tags                      = local.common_tags
 }
 
 # ------------------------------------------------------------------------------

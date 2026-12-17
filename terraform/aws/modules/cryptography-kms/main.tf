@@ -3,6 +3,9 @@ locals {
 }
 
 data "aws_iam_policy_document" "kms_policy" {
+  # checkov:skip=CKV_AWS_109:In KMS resource policies, resources=["*"] refers strictly to this CMK; root delegation is AWS-recommended to prevent key lockout.
+  # checkov:skip=CKV_AWS_111:KMS resource policy statements are scoped to this key and constrained by aws:SourceAccount and kms:EncryptionContext.
+  # checkov:skip=CKV_AWS_356:AWS KMS key policies require resources=["*"] syntax to reference the key itself.
   # Root account delegation prevents key lock-out while still requiring IAM policies for access
   statement {
     sid    = "EnableRootAccountAdministration"

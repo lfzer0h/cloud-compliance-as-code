@@ -36,9 +36,3 @@ variable "security_contact_email" {
   description = "Optional security contact email for Microsoft Defender for Cloud alerts."
   default     = null
 }
-
-variable "tags" {
-  type        = map(string)
-  description = "Common compliance tags."
-  default     = {}
-}
