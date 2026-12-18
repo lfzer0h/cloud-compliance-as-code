@@ -1,5 +1,6 @@
 # Cloud Compliance-as-Code (`cloud-compliance-as-code`)
 
+[![Security CI](https://github.com/lfzer0h/cloud-compliance-as-code/actions/workflows/security-ci.yml/badge.svg)](https://github.com/lfzer0h/cloud-compliance-as-code/actions/workflows/security-ci.yml)
 [![Terraform](https://img.shields.io/badge/Terraform-%3E%3D1.6.0-623CE4?logo=terraform)](https://www.terraform.io/)
 [![AWS](https://img.shields.io/badge/AWS-Provider_~%3E5.80-FF9900?logo=amazonaws)](https://registry.terraform.io/providers/hashicorp/aws/latest)
 [![Azure](https://img.shields.io/badge/Azure-Provider_~%3E4.14-0078D4?logo=microsoftazure)](https://registry.terraform.io/providers/hashicorp/azurerm/latest)
@@ -56,6 +57,7 @@ cloud-compliance-as-code/
 │   └── architecture.jpg            # Multi-Framework Common Controls architecture diagram
 ├── terraform/
 │   ├── aws/
+│   │   ├── .tflint.hcl             # TFLint ruleset for root-centralized providers
 │   │   ├── provider.tf             # Terraform version & AWS provider configuration
 │   │   ├── main.tf                 # Root locals & module orchestration
 │   │   ├── variables.tf            # Validated input variables
@@ -67,6 +69,7 @@ cloud-compliance-as-code/
 │   │       ├── identity-access/    # Password policy, Access Analyzer, boundary, MFA roles
 │   │       └── network-security/   # 3-tier VPC (public/private/CDE), Flow Logs, locked default SG, NACLs
 │   └── azure/
+│       ├── .tflint.hcl             # TFLint ruleset for root-centralized providers
 │       ├── provider.tf             # Terraform version & AzureRM provider configuration
 │       ├── main.tf                 # Resource Group, locals & module orchestration
 │       ├── variables.tf            # Validated input variables
@@ -123,8 +126,8 @@ terraform validate
 
 ```bash
 checkov -d terraform/ --framework terraform
-tflint --chdir=terraform/aws --init && tflint --chdir=terraform/aws --recursive
-tflint --chdir=terraform/azure --init && tflint --chdir=terraform/azure --recursive
+tflint --chdir=terraform/aws --init && tflint --chdir=terraform/aws --recursive --config="$(pwd)/terraform/aws/.tflint.hcl"
+tflint --chdir=terraform/azure --init && tflint --chdir=terraform/azure --recursive --config="$(pwd)/terraform/azure/.tflint.hcl"
 ```
 
 ---
@@ -271,7 +274,7 @@ Every module under `terraform/aws/modules/*` and `terraform/azure/modules/*` is 
 data "aws_caller_identity" "current" {}
 
 module "secure_network" {
-  source = "git::https://github.com/<YOUR_ORG_OR_USER>/cloud-compliance-as-code.git//terraform/aws/modules/network-security?ref=v1.0.0"
+  source = "git::https://github.com/lfzer0h/cloud-compliance-as-code.git//terraform/aws/modules/network-security?ref=v1.0.0"
 
   name_prefix        = "payments-prod"
   account_id         = data.aws_caller_identity.current.account_id
